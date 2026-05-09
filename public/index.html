@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Management Mini-Project</title>
+    <!-- jQuery is required by jpdb-commons.js -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <!-- Include jpdb-commons.js -->
+    <script src="http://login2explore.com/jpdb/resources/js/0.0.3/jpdb-commons.js"></script>
+    <!-- Clean sans-serif font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Styling ("Anti-Gravity" Premium Theme) */
+        :root {
+            --primary-glow: #60a5fa;
+            --success-glow: #4ade80;
+            --danger-glow: #f87171;
+            --bg-color: #0f172a;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #312e81, #020617);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #f8fafc;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .card-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            padding: 45px 40px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 520px;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtle glowing orb effect behind the card */
+        .card-container::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: -50px;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(96, 165, 250, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .card-container:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 35px 60px -15px rgba(0, 0, 0, 0.7), 
+                        0 0 30px rgba(96, 165, 250, 0.15);
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 32px;
+            font-weight: 700;
+            font-size: 1.8rem;
+            text-align: center;
+            background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            color: #ffffff;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        /* Styling the date picker icon for dark mode */
+        ::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            opacity: 0.6;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        ::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-glow);
+            background: rgba(15, 23, 42, 0.6);
+            box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.15),
+                        inset 0 0 10px rgba(96, 165, 250, 0.1);
+        }
+
+        input:disabled {
+            background: rgba(255, 255, 255, 0.02);
+            color: #475569;
+            border-color: transparent;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 16px;
+            margin-top: 36px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        /* Shine effect on hover */
+        button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.5s ease;
+        }
+
+        button:hover:not(:disabled)::after {
+            left: 150%;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        button:disabled {
+            background: rgba(255, 255, 255, 0.05) !important;
+            color: #64748b;
+            cursor: not-allowed;
+            box-shadow: none !important;
+        }
+
+        #saveBtn {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+        }
+        #saveBtn:hover:not(:disabled) {
+            box-shadow: 0 6px 20px rgba(34, 197, 94, 0.4);
+            transform: translateY(-2px);
+        }
+
+        #updateBtn {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+        #updateBtn:hover:not(:disabled) {
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+            transform: translateY(-2px);
+        }
+
+        #resetBtn {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+        #resetBtn:hover:not(:disabled) {
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Loading animation for inputs (optional visual feedback) */
+        @keyframes pulse {
+            0% { border-color: rgba(255, 255, 255, 0.1); }
+            50% { border-color: rgba(255, 255, 255, 0.3); }
+            100% { border-color: rgba(255, 255, 255, 0.1); }
+        }
+        .is-loading {
+            animation: pulse 1.5s infinite;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="card-container">
+        <h2>Project Management</h2>
+        <form id="projectForm">
+            <div class="form-group">
+                <label for="project_id">Project ID</label>
+                <input type="text" id="project_id" placeholder="e.g. PROJ-001" onchange="checkProject()" required autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="project_name">Project Name</label>
+                <input type="text" id="project_name" class="data-field" placeholder="Enter project name" disabled required autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="assigned_to">Assigned To</label>
+                <input type="text" id="assigned_to" class="data-field" placeholder="Assignee name" disabled required autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="assignment_date">Assignment Date</label>
+                <input type="date" id="assignment_date" class="data-field" disabled required>
+            </div>
+            <div class="form-group">
+                <label for="deadline">Deadline</label>
+                <input type="date" id="deadline" class="data-field" disabled required>
+            </div>
+
+            <div class="button-group">
+                <button type="button" id="saveBtn" onclick="saveData()" disabled>Save</button>
+                <button type="button" id="updateBtn" onclick="updateData()" disabled>Update</button>
+                <button type="button" id="resetBtn" onclick="resetForm()" disabled>Reset</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // JPDB Constants
+        const connToken = "90935239|-31949242681603033|90958391";
+        const dbName = "COLLEGE-DB";
+        const relName = "PROJECT-TABLE";
+        const jpdbBaseURL = "http://api.login2explore.com:5577";
+        const jpdbIRL = "/api/irl";
+        const jpdbIML = "/api/iml";
+
+        // UI Elements
+        const idInput = document.getElementById("project_id");
+        const nameInput = document.getElementById("project_name");
+        const assignedInput = document.getElementById("assigned_to");
+        const assignDateInput = document.getElementById("assignment_date");
+        const deadlineInput = document.getElementById("deadline");
+
+        const dataFields = [nameInput, assignedInput, assignDateInput, deadlineInput];
+
+        const saveBtn = document.getElementById("saveBtn");
+        const updateBtn = document.getElementById("updateBtn");
+        const resetBtn = document.getElementById("resetBtn");
+
+        // Global variable to keep track of record number for updates
+        let currentRecordNo = "";
+
+        // Initial State setup
+        window.onload = resetForm;
+
+        function resetForm() {
+            document.getElementById("projectForm").reset();
+            currentRecordNo = "";
+
+            idInput.disabled = false;
+            dataFields.forEach(field => field.disabled = true);
+
+            saveBtn.disabled = true;
+            updateBtn.disabled = true;
+            resetBtn.disabled = true;
+
+            idInput.focus();
+        }
+
+        function validateInputs() {
+            if (!idInput.value || !nameInput.value || !assignedInput.value || !assignDateInput.value || !deadlineInput.value) {
+                alert("All fields are required. Please fill in all the details.");
+                return false;
+            }
+            return true;
+        }
+
+        function getFormDataAsJson() {
+            const data = {
+                project_id: idInput.value,
+                project_name: nameInput.value,
+                assigned_to: assignedInput.value,
+                assignment_date: assignDateInput.value,
+                deadline: deadlineInput.value
+            };
+            return JSON.stringify(data);
+        }
+
+        function checkProject() {
+            const projId = idInput.value;
+            if (projId === "") {
+                resetForm();
+                return;
+            }
+            
+            // Visual feedback
+            idInput.classList.add('is-loading');
+
+            // Create GET request
+            const getReqStr = createGET_BY_KEYRequest(connToken, dbName, relName, JSON.stringify({ project_id: projId }));
+
+            setTimeout(() => {
+                jQuery.ajaxSetup({ async: false });
+                const resultObj = executeCommandAtGivenBaseUrl(getReqStr, jpdbBaseURL, jpdbIRL);
+                jQuery.ajaxSetup({ async: true });
+                
+                idInput.classList.remove('is-loading');
+
+                if (resultObj.status === 400) {
+                    // Not found - New project
+                    saveBtn.disabled = false;
+                    resetBtn.disabled = false;
+                    dataFields.forEach(field => field.disabled = false);
+                    nameInput.focus();
+                } else if (resultObj.status === 200) {
+                    // Record found - Existing project
+                    const parsedData = JSON.parse(resultObj.data);
+                    const recordInfo = parsedData.record;
+                    currentRecordNo = parsedData.rec_no; // Store rec_no for update
+
+                    nameInput.value = recordInfo.project_name || "";
+                    assignedInput.value = recordInfo.assigned_to || "";
+                    assignDateInput.value = recordInfo.assignment_date || "";
+                    deadlineInput.value = recordInfo.deadline || "";
+
+                    // Lock ID field, enable Update & Reset
+                    idInput.disabled = true;
+                    dataFields.forEach(field => field.disabled = false);
+
+                    updateBtn.disabled = false;
+                    resetBtn.disabled = false;
+                    nameInput.focus();
+                } else {
+                    alert("Error checking project ID: " + resultObj.message);
+                    resetForm();
+                }
+            }, 300); // slight delay to show loading animation and feel smooth
+        }
+
+        function saveData() {
+            if (!validateInputs()) return;
+
+            const jsonStr = getFormDataAsJson();
+            const putReqStr = createPUTRequest(connToken, jsonStr, dbName, relName);
+
+            jQuery.ajaxSetup({ async: false });
+            const resultObj = executeCommandAtGivenBaseUrl(putReqStr, jpdbBaseURL, jpdbIML);
+            jQuery.ajaxSetup({ async: true });
+
+            if (resultObj.status === 200) {
+                alert("Project Data Saved Successfully!");
+                resetForm();
+            } else {
+                alert("Error saving data: " + resultObj.message);
+            }
+        }
+
+        function updateData() {
+            if (!validateInputs()) return;
+
+            const dataToUpdate = {
+                project_name: nameInput.value,
+                assigned_to: assignedInput.value,
+                assignment_date: assignDateInput.value,
+                deadline: deadlineInput.value
+            };
+
+            const jsonStr = JSON.stringify(dataToUpdate);
+            // JPDB update expects token, json, db, rel, reqId(rec_no)
+            const updateReqStr = createUPDATERecordRequest(connToken, jsonStr, dbName, relName, currentRecordNo);
+
+            jQuery.ajaxSetup({ async: false });
+            const resultObj = executeCommandAtGivenBaseUrl(updateReqStr, jpdbBaseURL, jpdbIML);
+            jQuery.ajaxSetup({ async: true });
+
+            if (resultObj.status === 200) {
+                alert("Project Data Updated Successfully!");
+                resetForm();
+            } else {
+                alert("Error updating data: " + resultObj.message);
+            }
+        }
+    </script>
+</body>
+
+</html>
